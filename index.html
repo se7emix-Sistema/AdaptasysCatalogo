@@ -168,6 +168,15 @@ button.b.rd,a.b.rd{background:linear-gradient(180deg,#e85a46,#c0392b);color:#fff
 .pixb textarea{font:12px/1.35 ui-monospace,Consolas,monospace;word-break:break-all}
 .g2tx{display:grid;grid-template-columns:1.6fr 1fr 46px;gap:8px;align-items:center;margin-bottom:8px}
 .g2tx input,.g2tx button{margin:0;min-height:46px}
+body.cust{font-size:17px;--mu:#4f574c}
+@media(prefers-color-scheme:dark){body.cust{--mu:#b3bcae}}:root[data-theme="dark"] body.cust{--mu:#b3bcae}:root[data-theme="light"] body.cust{--mu:#4f574c}
+body.cust .mu{font-size:15px}body.cust label{font-size:15px;font-weight:600;color:var(--tx)}
+body.cust input,body.cust select,body.cust textarea{font-size:17px}
+body.cust nav button{font-size:14px}body.cust .opc{font-size:17px}body.cust .opc small{font-size:14px;color:var(--mu)}body.cust .ptit{font-size:15px}body.cust .b.w{font-size:17px}body.cust .pname{font-size:15px}body.cust .tag{font-size:13px}
+body.cust .horb summary{font-size:14px}body.cust .horb .row{font-size:15px}
+.trc{display:flex;flex-direction:column;gap:0;margin-top:8px}.trc .opc{padding:12px 14px;margin-bottom:8px}
+.trl{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;padding:4px 0}.trl+.trl{border-top:1px solid var(--bd);padding-top:8px;margin-top:4px}
+.lk{border:0;background:none;color:var(--ac);font:700 15px inherit;font-family:inherit;padding:4px 2px;cursor:pointer;text-decoration:underline;flex:none}
 </style></head><body>
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header>
 <main id="v"></main>
@@ -256,7 +265,7 @@ document.addEventListener('visibilitychange',async()=>{
 const R=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-let tab='loja',q='',editP=null,editC=null,co={cid:'',addr:'',loc:null,pay:'Dinheiro',cash:'',obs:''};
+let tab='loja',q='',editP=null,editC=null,co={cid:'',addr:'',loc:null,pay:'Dinheiro',cash:'',obs:'',ref:''};
 const items=()=>Object.entries(S.cart).map(([id,qt])=>({p:S.products.find(x=>x.id==id),qt})).filter(x=>x.p&&x.qt>0);
 const total=()=>items().reduce((s,x)=>s+x.p.p*x.qt,0);
 const count=()=>items().reduce((s,x)=>s+x.qt,0);
@@ -360,9 +369,9 @@ function finish(){
   if(co.pay=='Dinheiro'&&cash&&cash<t)return alert('O valor para troco é menor que o total.');
   S.orders.unshift({id:uid(),date:new Date().toISOString(),cn:c.n,ph:c.t,addr:co.ent=='retirada'?'Retirada na loja':co.addr.trim(),loc:co.loc,
     items:it.map(x=>({pid:x.p.id,n:x.p.n,u:x.p.u,p:x.p.p,q:x.qt})),total:t,sub:total(),taxa:taxaAtual(),bairro:bairroNome(),ent:co.ent||'entrega',pay:co.pay,cash:co.pay=='Dinheiro'?cash:0,
-    troco:co.pay=='Dinheiro'&&cash?cash-t:0,obs:co.obs,done:false,st:'conf',canal:'balcao'});
+    troco:co.pay=='Dinheiro'&&cash?cash-t:0,obs:[co.ent!='retirada'&&String(co.ref||'').trim()?'Ref.: '+String(co.ref).trim():'',String(co.obs||'').trim()].filter(Boolean).join(' · '),done:false,st:'conf',canal:'balcao'});
   it.forEach(x=>{const s=stockOf(x.p);if(s!==null)x.p.est=Math.max(0,s-x.qt)});
-  S.cart={};co={cid:'',addr:'',loc:null,pay:'Dinheiro',cash:'',obs:''};save();go('ped');
+  S.cart={};co={cid:'',addr:'',loc:null,pay:'Dinheiro',cash:'',obs:'',ref:''};save();go('ped');
 }
 /* PRODUTOS */
 function vProd(){
@@ -445,7 +454,7 @@ const _vc=vCart;
 vCart=function(){
   if(!CUST)return _vc();
   if(me&&!co.addr)co.addr=me.a;
-  if(me&&!co.obs&&me.ref)co.obs=me.ref;
+  if(me&&!co.ref&&me.ref)co.ref=me.ref;
   if(me&&!co.loc)co.loc=me.loc||null;
   const h=_vc();
   if(!items().length)return h;
@@ -713,7 +722,7 @@ async function pollOrders(){
   if(tab=='ped'){const y=scrollY;render();scrollTo(0,y)}else renderNav();
 }
 async function init(){
-  if(!CFG){if(!S.products.length)S.products=SEED;if(APP=='loja')tab='ped';else{CUST=true;tab='loja'}return render()}
+  if(!CFG){if(!S.products.length)S.products=SEED;if(APP=='loja')tab='ped';else{CUST=true;tab='loja';document.body.classList.add('cust')}return render()}
   let ses=null;
   if(sb){ses=await getSes();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
   if(APP=='loja'){
@@ -728,7 +737,7 @@ async function init(){
   }
   const gret=await oauthRetorno();if(gret)ses=await getSes();
   if(ses){user=ses.user;const {data:ok}=await sb.rpc('sou_admin');isAdmin=!!ok}
-  CUST=true;tab='loja';me=null;
+  CUST=true;tab='loja';me=null;document.body.classList.add('cust');
   const ipr=await ipRetorno();
   if(!ipr&&needInstall())showGate();
   await loadCfg();applyEmp();if(tel()){$('#wa').href='https://wa.me/'+waNum(tel());$('#wa').hidden=false}
@@ -1150,6 +1159,7 @@ function vEu(){
   setTimeout(()=>{confBox();autoLocal()},80);
   const bem=bloqueado()?`<div class="card bemv"><b>Bem-vindo ao ${esc(EMP.n)}!</b><br>${items().length?'Falta só o seu cadastro para enviar o pedido. O carrinho fica guardado.':'Faça seu cadastro para pedir. Não precisa de senha: é só uma vez.'}</div>`:'';
   const topo=(k)=>`<div class="pbar"><i class="on"></i><i class="${k>=1?'on':''}"></i><i class="${k>=2?'on':''}"></i></div>`;
+  if(ENT.p==0&&!googleOn())ENT.p=1;
   if(ENT.p==0)return bem+`<div class="card"><h2>${bem?'Como quer entrar?':'Bem-vindo ao '+esc(EMP.n)}</h2><p class="mu" style="margin:0 0 12px">Para pedir, escolha uma opção. Leva menos de 1 minuto e não tem senha.</p>
     <button class="opc sel" onclick="entIr(1)"><span class="ic">🆕</span><span><b>Sou novo aqui</b><small>Criar meu cadastro</small></span></button>
     ${googleOn()?`<button class="opc" onclick="googleEntrar()"><span class="ic">${GSVG}</span><span><b>Já tenho cadastro</b><small>Entrar com Google e recuperar tudo</small></span></button>`:''}</div>${isStandalone()?'':instTip}`;
@@ -1192,7 +1202,9 @@ async function criarConta(){
   me={id:user.id,n,t:tel,e,rua:f.rua,num:f.num,bai:f.bai,cid:f.cid,ref:f.ref,a:f.a,loc:cLoc?{...cLoc,ok:true}:null,date:new Date().toISOString()};
   const r=await sb.from('clients').upsert({id:me.id,data:me});
   if(r.error){me=null;return alert('O cadastro não foi salvo: '+r.error.message)}
-  cLoc=null;ENT.pronto=true;ENT.p=0;go('eu');
+  cLoc=null;ENT.p=0;const pn=String(n||'').split(/\s+/)[0];
+  if(items().length){PED.p=1;PED.novo=true;PED.rap=false;go('cart');toastMsg('✅ Cadastro feito'+(pn?', '+pn:'')+'! Agora é só escolher como receber.')}
+  else{go('loja');toastMsg('✅ Cadastro feito'+(pn?', '+pn:'')+'! Já pode escolher seus produtos.')}
 }
 function irConf(fl){if(fl.some(x=>/confirmar no mapa/.test(x))){confBox();const b=$('#mconf');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})}}
 async function saveMe(){
@@ -1788,13 +1800,14 @@ setInterval(()=>{const b=$('#horb');if(b&&(tab=='loja'||tab=='cart')){const t=do
 const _vcHor=vCart;
 vCart=function(){let h=_vcHor();if(CUST&&me&&me.loc&&items().length){h=h.replace('<label>Endereço de entrega</label>','<div id="outro"></div><label>Endereço de entrega</label>');setTimeout(checaOutroLocal,400)}if(CUST&&items().length){const st=horSt(EMP.hor);if(!st.aberto)h=horBarra()+`<div class="card horfe">${esc(horMsg(st))}</div>`+h.replace('onclick="finishC()"','onclick="finishC()" disabled style="opacity:.5"')}return h};
 /* ===== PEDIDO EM PASSOS (cliente): uma pergunta por tela, botões grandes ===== */
-const PED={p:0,outro:false};
+const PED={p:0,outro:false,novo:false,rap:false};
+const ULT=()=>{try{return JSON.parse(localStorage.getItem('ultped')||'null')}catch(e){return null}};
 (()=>{const st=document.createElement('style');st.textContent='.opc{display:flex;align-items:center;gap:12px;border:2px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--card);font-size:16px;width:100%;text-align:left;color:var(--tx);cursor:pointer;font-family:inherit}.opc.sel{border-color:var(--ac);background:var(--ac2)}.opc .ic{font-size:26px;line-height:1}.opc b{display:block}.opc small{display:block;color:var(--mu);font-size:13px;font-weight:400;margin-top:2px}.pbar{display:flex;gap:5px;margin:2px 0 6px}.pbar i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.pbar i.on{background:var(--ac)}.ptit{font-size:13px;color:var(--mu);margin-bottom:6px}.pq{display:flex;align-items:center;gap:10px}.pq button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ac);background:var(--card);color:var(--ac);font-size:22px;font-weight:800}.pbig{font-size:19px;font-weight:800;margin:6px 0 12px}';document.head.appendChild(st)})();
 const pedSteps=()=>co.ent=='retirada'?[0,1,3,4]:[0,1,2,3,4];
 function pedIr(n){PED.p=n;render();window.scrollTo(0,0)}
 function pedAchaBai(b){const m=(EMP.taxas||[]).find(x=>bkey(x.b)==bkey(b));return m?m.b:(padOn()?'__outro':'')}
 function pedUsarSalvo(){
-  if(!me)return;co.addr=me.a||composeAddr(me);co.loc=me.loc||null;if(me.ref&&!co.obs)co.obs=me.ref;
+  if(!me)return;co.addr=me.a||composeAddr(me);co.loc=me.loc||null;co.ref=me.ref||'';
   if(taxaAtiva()){co.bai=pedAchaBai(me.bai);if(taxaDe(co.bai)==null){PED.outro=true;toastMsg('A loja não tem taxa para o bairro "'+(me.bai||'')+'". Escolha o bairro da entrega abaixo.');return render()}}
   pedProx(true);
 }
@@ -1806,7 +1819,21 @@ function pedProx(ok){
   }
   pedIr(l[Math.min(l.length-1,i+1)]);
 }
-function pedVolta(){const l=pedSteps(),i=l.indexOf(PED.p);pedIr(l[Math.max(0,i-1)])}
+function pedVolta(){if(PED.rap&&PED.p==4){PED.rap=false;return pedIr(0)}const l=pedSteps(),i=l.indexOf(PED.p);pedIr(l[Math.max(0,i-1)])}
+/* entrega escolhida logo depois do cadastro: o endereço acabou de ser digitado, não pergunta de novo */
+function pedEntrega(){co.ent='entrega';if(PED.novo&&me&&(me.a||me.rua)){PED.novo=false;PED.p=2;return pedUsarSalvo()}pedProx(true)}
+/* quem já comprou: do carrinho vai direto para "Tudo certo?", preenchido como da última vez */
+function pedCont(){
+  const u=ULT();
+  if(u&&me&&(u.ent=='retirada'||me.a||me.rua)){
+    co.ent=u.ent=='retirada'?'retirada':'entrega';
+    const ops=pedPayOpts().map(x=>x[0]);co.pay=ops.includes(u.pay)?u.pay:ops[0];
+    if(co.ent=='entrega'){co.addr=me.a||composeAddr(me);co.loc=me.loc||null;co.ref=me.ref||'';if(taxaAtiva()){co.bai=pedAchaBai(me.bai);if(taxaDe(co.bai)==null)return pedProx()}}
+    PED.rap=true;return pedIr(4);
+  }
+  pedProx();
+}
+function pedTroco(v){co.cash=v?String(v):'';pedProx(true)}
 async function pedGps(){
   toastMsg('📡 Procurando onde você está…');
   const l=await locRapida(15000);
@@ -1821,16 +1848,16 @@ function pedPayOpts(){
 }
 function vPedido(){
   const st=horSt(EMP.hor),fechado=!st.aberto,l=pedSteps(),i=Math.max(0,l.indexOf(PED.p));if(l.indexOf(PED.p)<0)PED.p=0;
-  const topo=`<div class="pbar">${l.map((x,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="ptit">Passo ${i+1} de ${l.length}</div>`;
+  const topo=PED.rap&&PED.p==4?'':`<div class="pbar">${l.map((x,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="ptit">Passo ${i+1} de ${l.length}</div>`;
   const voltar=i>0?`<button class="b s w" style="margin-top:8px" onclick="pedVolta()">← Voltar</button>`:'';
   const aviso=fechado?horBarra()+`<div class="card horfe">${esc(horMsg(st))}</div>`:'';
   let h='';
   if(PED.p==0){
     h=`<div class="pbig">Seu pedido</div>`+items().map(x=>`<div class="card row"><div class="it">${th(x.p)}<b>${esc(x.p.n)}</b><div class="mu">${R(x.p.p)} × ${x.qt} = ${R(x.p.p*x.qt)}</div></div><div class="pq"><button onclick="add('${x.p.id}',-1)" aria-label="Menos">−</button><b>${x.qt}</b><button onclick="add('${x.p.id}',1)" aria-label="Mais">+</button></div></div>`).join('')
-      +`<div class="row" style="margin:10px 2px;font-size:18px"><span>Total dos produtos</span><b>${R(total())}</b></div><button class="b w" onclick="pedProx()">Continuar</button><button class="b s w" style="margin-top:8px" onclick="go('loja')">+ Adicionar mais produtos</button>`;
+      +`<div class="row" style="margin:10px 2px;font-size:18px"><span>Total dos produtos</span><b>${R(total())}</b></div><button class="b w" onclick="pedCont()">Continuar</button><button class="b s w" style="margin-top:8px" onclick="go('loja')">+ Adicionar mais produtos</button>`;
   }else if(PED.p==1){
     h=`<div class="pbig">Como você quer receber?</div>
-    <button class="opc ${co.ent!='retirada'?'sel':''}" onclick="co.ent='entrega';pedProx(true)"><span class="ic">🛵</span><span><b>Entregar em casa</b><small>${taxaAtiva()?'A taxa depende do bairro':'Sem taxa de entrega'}</small></span></button>
+    <button class="opc ${co.ent!='retirada'?'sel':''}" onclick="pedEntrega()"><span class="ic">🛵</span><span><b>Entregar em casa</b><small>${taxaAtiva()?'A taxa depende do bairro':'Sem taxa de entrega'}</small></span></button>
     <button class="opc ${co.ent=='retirada'?'sel':''}" onclick="co.ent='retirada';pedProx(true)"><span class="ic">🏪</span><span><b>Retirar na loja</b><small>Sem taxa</small></span></button>`;
   }else if(PED.p==2){
     const tem=me&&me.rua&&me.num,salvo=me&&(me.a||composeAddr(me));
@@ -1840,33 +1867,33 @@ function vPedido(){
       setTimeout(checaOutroLocal,400);
     }else{
       const bs=(EMP.taxas||[]).slice().sort((a,b)=>a.b.localeCompare(b.b,'pt-BR')).map(t=>`<option value="${esc(t.b)}" ${co.bai===t.b?'selected':''}>${esc(t.b)} — ${R(t.v)}</option>`).join('')+(padOn()?`<option value="__outro" ${co.bai==='__outro'?'selected':''}>Outros bairros — ${R(+EMP.taxaPad)}</option>`:'');
-      h=`<div class="pbig">Onde entregar?</div><div id="outro"></div><button class="b w" onclick="pedGps()">📍 Usar minha localização</button><p class="mu" style="margin:6px 0 10px;font-size:13px">O celular acha a rua e o bairro. Você só confere e digita o número.</p>
+      h=`<div class="pbig">Onde entregar?</div><div id="outro"></div><button class="b w" onclick="pedGps()">📍 Usar minha localização</button><p class="mu" style="margin:6px 0 10px;font-size:14px">O celular acha a rua e o bairro. Você só confere e digita o número.</p>
       <label>Endereço (rua, número e bairro)</label><textarea rows="2" oninput="co.addr=this.value">${esc(co.addr)}</textarea>
       ${taxaAtiva()?`<label>Bairro da entrega</label><select onchange="co.bai=this.value;render()"><option value="">Escolha o bairro</option>${bs}</select>${co.bai&&taxaDe(co.bai)==null?'<p class="mu">Não entregamos neste bairro.</p>':''}`:''}
-      <label>Ponto de referência <small class="mu">(opcional)</small></label><input value="${esc(co.obs)}" oninput="co.obs=this.value" placeholder="Ex.: portão azul">
+      <label>Ponto de referência <small class="mu">(opcional)</small></label><input value="${esc(co.ref||'')}" oninput="co.ref=this.value" placeholder="Ex.: portão azul">
       <button class="b w" style="margin-top:10px" onclick="pedProx()">Continuar</button>${tem?`<button class="b s w" style="margin-top:8px" onclick="PED.outro=false;pedUsarSalvo()">Usar meu endereço salvo</button>`:''}`;
     }
   }else if(PED.p==3){
     const o=pedPayOpts();if(!o.some(x=>x[0]==co.pay))co.pay=o[0][0];
     h=`<div class="pbig">Como você vai pagar?</div>`+o.map(([v,ic,t,d])=>`<button class="opc ${co.pay==v?'sel':''}" onclick="co.pay='${v}';${v=='Dinheiro'?'render()':'pedProx(true)'}"><span class="ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')
-      +(co.pay=='Dinheiro'?`<div class="card"><b>Precisa de troco?</b><p class="mu" style="margin:4px 0 8px">Se vai pagar com nota maior, digite quanto. Se não precisa, é só continuar.</p><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="Troco para quanto? (opcional)" value="${esc(co.cash)}" oninput="co.cash=this.value;trocoTxt()"><p id="tr" class="mu"></p><button class="b w" onclick="pedProx(true)">Continuar</button></div>`:'');
+      +(co.pay=='Dinheiro'?`<div class="card"><b>Precisa de troco?</b><div class="trc"><button class="opc" onclick="pedTroco(0)"><b>Não preciso</b></button>${[10,20,50,100,200].filter(v=>v>totalFinal()).slice(0,2).map(v=>`<button class="opc" onclick="pedTroco(${v})"><b>Troco para ${R(v)}</b></button>`).join('')}</div><p class="mu" style="margin:8px 0 4px">Outro valor:</p><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="Troco para quanto? (opcional)" value="${esc(co.cash)}" oninput="co.cash=this.value;trocoTxt()"><p id="tr" class="mu"></p><button class="b w" onclick="pedProx(true)">Continuar</button></div>`:'');
     if(co.pay=='Dinheiro')setTimeout(trocoTxt,0);
   }else{
     const ent=co.ent=='retirada',pg=(pedPayOpts().find(x=>x[0]==co.pay)||[0,'',co.pay])[2],cash=parseFloat(co.cash)||0;
-    h=`<div class="pbig">Tudo certo?</div><div class="card">${items().map(x=>`<div class="row" style="font-size:15px"><span>${x.qt}× ${esc(x.p.n)}</span><span>${R(x.p.p*x.qt)}</span></div>`).join('')}
+    const nm=String((me&&me.n)||'').split(/\s+/)[0];h=`${PED.rap?'<div class="mok">Igual à sua última compra. Confira e envie.</div>':''}<div class="pbig">Tudo certo${nm?', '+esc(nm):''}?</div><div class="card">${items().map(x=>`<div class="row" style="font-size:15px"><span>${x.qt}× ${esc(x.p.n)}</span><span>${R(x.p.p*x.qt)}</span></div>`).join('')}
       <div class="row" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:8px"><span class="mu">Produtos</span><span>${R(total())}</span></div>
       <div class="row"><span class="mu">Entrega</span><span>${ent?'retirada na loja':(taxaAtual()?R(taxaAtual()):'sem taxa')}</span></div>
       <div class="row" style="font-size:19px;margin-top:4px"><b>Total</b><b>${R(totalFinal())}</b></div></div>
-      <div class="card" style="line-height:1.7"><div>${ent?'🏪 <b>Retirar na loja</b>':'📍 '+esc(co.addr)}</div><div>💳 ${esc(pg)}${co.pay=='Dinheiro'&&cash?' · troco para '+R(cash):''}</div></div>
+      <div class="card" style="line-height:1.6"><div class="trl"><span>${ent?'🏪 <b>Retirar na loja</b>':'📍 '+esc(co.addr)+(co.ref?`<br><span class="mu">${esc(co.ref)}</span>`:'')}</span><button class="lk" onclick="PED.rap=false;pedIr(1)">trocar</button></div><div class="trl"><span>💳 ${esc(pg)}${co.pay=='Dinheiro'?(cash?' · troco para '+R(cash):' · sem troco'):''}</span><button class="lk" onclick="PED.rap=false;pedIr(3)">trocar</button></div></div>
       <label>Alguma observação? <small class="mu">(opcional)</small></label><input value="${esc(co.obs)}" oninput="co.obs=this.value" placeholder="Ex.: tocar a campainha">
       ${co.pay=='Dinheiro'&&cash&&cash<totalFinal()?'<p class="mu" style="color:var(--rd)">⚠️ O valor do troco é menor que o total.</p>':''}
-      <button class="b w" style="margin-top:12px;font-size:18px;padding:14px" onclick="finishC()" ${fechado?'disabled style="opacity:.5;margin-top:12px;font-size:18px;padding:14px"':''}>Enviar pedido</button><p class="mu" style="font-size:13px;text-align:center">Depois de enviar, você acompanha em Pedidos: Recebido, Aceito, Entregue.</p>`;
+      <button class="b w" style="margin-top:12px;font-size:18px;padding:14px" onclick="finishC()" ${fechado?'disabled style="opacity:.5;margin-top:12px;font-size:18px;padding:14px"':''}>Enviar pedido</button><p class="mu" style="font-size:14px;text-align:center">Depois de enviar, você acompanha em Pedidos: Recebido, Aceito, Entregue.</p>`;
   }
   return topo+aviso+h+(PED.p==2&&PED.outro&&me&&me.rua?'':voltar);
 }
 const _vcPed=vCart;
 vCart=function(){if(!CUST||!items().length||bloqueado()||!me)return _vcPed();return vPedido()};
-{const _fc=finishC;finishC=async function(){const n=S.mine.length;await _fc();if(S.mine.length>n){PED.p=0;PED.outro=false}}}
+{const _fc=finishC;finishC=async function(){const n=S.mine.length,u={ent:co.ent||'entrega',pay:co.pay};await _fc();if(S.mine.length>n){PED.p=0;PED.outro=false;PED.rap=false;PED.novo=false;try{localStorage.setItem('ultped',JSON.stringify(u))}catch(e){}}}}
 function txHtml(){
   return (EMP.taxas||[]).map((t,i)=>`<div class="g2tx"><input value="${esc(t.b)}" placeholder="Nome do bairro" oninput="EMP.taxas[${i}].b=this.value"><input type="number" inputmode="decimal" min="0" step="0.5" value="${t.v}" placeholder="R$" oninput="EMP.taxas[${i}].v=parseFloat(this.value)||0"><button class="b rd" style="padding:0" onclick="txDel(${i})" aria-label="Remover bairro">✕</button></div>`).join('')||'<p class="mu">Nenhum bairro cadastrado: a entrega não tem taxa.</p>';
 }
