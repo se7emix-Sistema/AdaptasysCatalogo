@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-app="cliente"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="appv" content="2026.11.29-3">
+<meta name="appv" content="2026.11.29-5">
 <title>Loja</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mercado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b3d91"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -182,6 +182,13 @@ body.cust .horb summary{font-size:14px}body.cust .horb .row{font-size:15px}
 .dnv{margin:2px 0 12px}.dnv h3{margin:4px 2px 8px;font-size:18px}.dnr{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}.dnr .pcard{flex:0 0 46%;max-width:190px;scroll-snap-align:start}
 .ofs{position:absolute;top:6px;left:6px;z-index:1;background:#B3261E;color:#fff;font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}.pde{color:var(--mu);text-decoration:line-through;font-size:14px;margin-top:4px}.pprice.pof{color:#B3261E}
 .ofx{margin:2px 0 12px;background:#FDECEA;border:1px solid #F3B8B0;border-radius:16px;padding:10px 0 4px 10px}.ofh{display:flex;justify-content:space-between;align-items:center;padding-right:12px}.ofh h3{margin:2px 0 8px;font-size:19px;color:#8C1D18}.ofh span{font-size:14px;color:#8C1D18}.ofr{display:flex;gap:10px;overflow-x:auto;padding:0 10px 8px 0;scroll-snap-type:x mandatory}.ofr .pcard{flex:0 0 44%;max-width:190px;scroll-snap-align:start}.deps .dof.on{background:#B3261E;border-color:#B3261E;color:#fff}
+/* cartões mais compactos (o texto continua grande) */
+.pcard{padding:6px 7px 7px;gap:2px}.pimg{aspect-ratio:auto;height:84px;font-size:30px}.pname{min-height:0}
+body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15px;border-radius:10px;margin-top:3px}
+.pcard .q{min-height:36px}.pcard .q button{width:38px;height:36px;font-size:20px}
+.pcard .pde{margin-top:1px;font-size:13px}.pprice{font-size:17px}
+.ofx{padding:8px 0 2px 8px}.ofh h3{font-size:17px;margin:0 0 6px}.ofr .pcard{flex:0 0 42%;max-width:170px}
+.ofs{font-size:13px;padding:2px 7px;top:5px;left:5px}
 </style></head><body>
 <header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header>
 <main id="v"></main>
@@ -536,7 +543,7 @@ const dIco=d=>(DICO.find(([k])=>semC(d).includes(k))||['','🛒'])[1];
 const hojeBR=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
 const ofe=p=>{const d=+p.pDe||0;if(!(d>p.p)||soldOut(p))return 0;if(p.ofAte&&String(p.ofAte).slice(0,10)<hojeBR())return 0;return Math.max(1,Math.round((1-p.p/d)*100))};
 function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:'🛒'}</div><div class="pname">${esc(p.n)}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}<div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${lowTag(p)}${qtyBtn(p)}</div>`}
-function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(!l.length)return '';
+function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 const depVai=d=>{dep=dep==d?'':d;cat='';lim=60;render()};
 const catList=()=>{const m={};S.products.forEach(p=>{if(dep&&depOf(p)!=dep)return;const c=(p.c||'SEM CATEGORIA').toUpperCase();m[c]=(m[c]||0)+1});return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'pt-BR'))};
