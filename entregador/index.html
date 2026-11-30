@@ -159,6 +159,8 @@ function topo(){
 /* ===== cobrança: o que fazer na porta ===== */
 function cobrar(o){
   const tot=+o.total||0;
+  if(o.pay=='Fiado')return `<div class="cob pix"><span>Não cobrar: vai na conta do cliente<small>Compra no fiado, a loja acerta com o cliente</small></span><b>${R(tot)}</b></div>`;
+  if(o.pay=='Online')return `<div class="cob pix"><span>Não cobrar: já pago pelo app<small>${o.mp&&o.mp.st=='pago'?'Pagamento confirmado':'Confira com a loja se o pagamento caiu'}</small></span><b>${R(tot)}</b></div>`;
   if(o.pay=='Pix')return `<div class="cob pix"><span>Pix<small>Confira com a loja se já foi pago</small></span><b>${R(tot)}</b></div>`;
   if(o.pay=='Cartão')return `<div class="cob cart"><span>Cobrar no cartão<small>Leve a maquininha</small></span><b>${R(tot)}</b></div>`;
   const tr=+o.troco||0;return `<div class="cob"><span>Cobrar em dinheiro<small>${tr>0?'Levar troco: '+R(tr)+' (paga com '+R(o.cash)+')':'Sem troco'}</small></span><b>${R(tot)}</b></div>`;
@@ -278,7 +280,7 @@ function entregar(id){
   const falta=Object.values(o.parts||{}).filter(p=>p.entrega!='parceiro'&&!p.col).map(p=>p.nome);
   ov.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Confirmar a entrega</h2><p style="font-size:17px">Pedido de <b>${esc(o.cn)}</b> entregue?</p>
   ${falta.length?`<p class="ref">⚠️ Você ainda não marcou que pegou os produtos de <b>${falta.map(esc).join(', ')}</b>. Confira se levou tudo.</p>`:''}
-  ${o.pay=='Dinheiro'?`<p class="din">💵 Recebeu ${R(o.total)}${tr>0?` e deu ${R(tr)} de troco`:''}?</p>`:o.pay=='Cartão'?`<p class="din cart">💳 Passou ${R(o.total)} no cartão?</p>`:`<p class="din pix">💠 Pix de ${R(o.total)} confirmado?</p>`}
+  ${o.pay=='Fiado'?`<p class="din pix">📒 Na conta do cliente: você não cobrou nada.</p>`:o.pay=='Online'?`<p class="din pix">✅ Já pago pelo app: você não cobrou nada.</p>`:o.pay=='Dinheiro'?`<p class="din">💵 Recebeu ${R(o.total)}${tr>0?` e deu ${R(tr)} de troco`:''}?</p>`:o.pay=='Cartão'?`<p class="din cart">💳 Passou ${R(o.total)} no cartão?</p>`:`<p class="din pix">💠 Pix de ${R(o.total)} confirmado?</p>`}
   <div class="bts"><button class="b s" onclick="this.closest('.ov').remove()">Voltar</button><button class="b ok" id="eok">✅ Sim, entregue</button></div></div>`;
   document.body.appendChild(ov);
   $('#eok').onclick=async()=>{$('#eok').disabled=true;
