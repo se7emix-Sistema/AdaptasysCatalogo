@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-app="cliente"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="appv" content="2026.11.29-6">
+<meta name="appv" content="2026.11.29-7">
 <title>Loja</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mercado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b3d91"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -183,7 +183,10 @@ body.cust .horb summary{font-size:14px}body.cust .horb .row{font-size:15px}
 .ofs{position:absolute;top:6px;left:6px;z-index:1;background:#B3261E;color:#fff;font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}.pde{color:var(--mu);text-decoration:line-through;font-size:14px;margin-top:4px}.pprice.pof{color:#B3261E}
 .ofx{margin:2px 0 12px;background:#FDECEA;border:1px solid #F3B8B0;border-radius:16px;padding:10px 0 4px 10px}.ofh{display:flex;justify-content:space-between;align-items:center;padding-right:12px}.ofh h3{margin:2px 0 8px;font-size:19px;color:#8C1D18}.ofh span{font-size:14px;color:#8C1D18}.ofr{display:flex;gap:10px;overflow-x:auto;padding:0 10px 8px 0;scroll-snap-type:x mandatory}.ofr .pcard{flex:0 0 44%;max-width:190px;scroll-snap-align:start}.deps .dof.on{background:#B3261E;border-color:#B3261E;color:#fff}
 /* cartões mais compactos (o texto continua grande) */
-.pcard{padding:6px 7px 7px;gap:2px}.pimg{aspect-ratio:auto;height:84px;font-size:30px}.pname{min-height:0}
+.pcard{padding:6px 7px 7px;gap:2px;display:flex;flex-direction:column}.pimg{aspect-ratio:auto;height:116px;font-size:34px}.pimg img{object-fit:contain}
+.pname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;line-height:1.25}
+.prow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.prow .pde{margin:0}
+.pcard .b.w,.pcard .q{margin-top:3px;height:42px;min-height:42px;box-sizing:border-box}.pcard .q{padding:3px 4px;display:flex;align-items:center;justify-content:space-between}.pcard .q button{height:34px;width:40px}
 body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15px;border-radius:10px;margin-top:3px}
 .pcard .q{min-height:36px}.pcard .q button{width:38px;height:36px;font-size:20px}
 .pcard .pde{margin-top:1px;font-size:13px}.pprice{font-size:17px}
@@ -543,7 +546,7 @@ const dIco=d=>(DICO.find(([k])=>semC(d).includes(k))||['','🛒'])[1];
 /* oferta: preço normal ("de") maior que o de venda e dentro da data; devolve o % de desconto */
 const hojeBR=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
 const ofe=p=>{const d=+p.pDe||0;if(!(d>p.p)||soldOut(p))return 0;if(p.ofAte&&String(p.ofAte).slice(0,10)<hojeBR())return 0;return Math.max(1,Math.round((1-p.p/d)*100))};
-function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:'🛒'}</div><div class="pname">${esc(p.n)}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}<div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${lowTag(p)}${qtyBtn(p)}</div>`}
+function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:'🛒'}</div><div class="pname">${esc(p.n)}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${qtyBtn(p)}</div>`}
 function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 const depVai=d=>{dep=dep==d?'':d;cat='';lim=60;render()};
