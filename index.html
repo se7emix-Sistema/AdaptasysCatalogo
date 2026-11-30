@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-app="cliente"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="appv" content="2026.11.30-1">
+<meta name="appv" content="2026.11.30-2">
 <title>Loja</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mercado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b3d91"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -104,7 +104,7 @@ body.t80 #pcup .cp{width:72mm;break-after:page;padding-bottom:6mm}
 body.a4 #pcup .cp{font-size:calc(14px*var(--ps,1));max-width:115mm;margin:0 auto 8mm;border:1.5px dashed #000;padding:8mm}
 }
 input[type=range]{padding:0;border:0;background:none}
-.top img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:none}
+.top img{width:76px;height:76px;object-fit:contain;border-radius:16px;background:none}.top .sp.ck{cursor:pointer}.top .sp.ck b::after{content:' ▾';font-size:14px;color:var(--ac,#1E4FD8)}.top .sp.ab b::after{content:' ▴'}.fic{max-width:720px;margin:0 auto 6px;padding:12px 14px;background:var(--card,#fff);border:1px solid var(--bd,#E3E8EF);border-radius:14px}.fic[hidden]{display:none}.fic .fr{font-size:15px;line-height:1.4;margin:0 0 8px}.fic .ln{display:flex;gap:8px;font-size:14.5px;padding:5px 0;align-items:flex-start}.fic .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.fic .bt a{flex:1;min-width:130px;text-align:center;padding:10px;border-radius:10px;font-weight:700;font-size:14.5px;text-decoration:none;background:var(--card,#fff);color:var(--ac,#1E4FD8);border:1px solid var(--bd,#E3E8EF)}.fic .bt a.pr{background:var(--ac,#1E4FD8);color:#fff;border-color:transparent}
 @media(max-width:420px){nav button .ic{width:46px}nav button{font-size:10.5px}}
 .acc{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);background:var(--ac2);color:var(--ac);display:flex;align-items:center;justify-content:center;position:relative;flex:none;padding:0;cursor:pointer}
 .acc[hidden]{display:none}.acc svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -194,7 +194,7 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .ofs{font-size:13px;padding:2px 7px;top:5px;left:5px}
 .mfc{border:1.5px solid #E7C66B;background:#FFF9E8}.mfd{font-size:28px;font-weight:800;color:#2E7D32;margin:2px 0}.mfb{height:10px;border-radius:5px;background:#EDE3C4;overflow:hidden;margin:6px 0 4px}.mfb i{display:block;height:100%;background:#C77C02}.mfr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.opc.dis{opacity:.5;cursor:not-allowed}
 </style></head><body>
-<header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header>
+<header class="top"><img id="hl" src="logo.png" alt="" onerror="this.style.display='none'"><div class="sp" id="sp" onclick="ficha()"><b></b><small id="sub"></small></div><button class="b s" id="ins" hidden style="padding:6px 10px;font-size:13px" onclick="ip.prompt()">Instalar app</button><button class="b rd" id="lo" hidden onclick="sb.auth.signOut().then(()=>location.reload())">Sair</button><button class="acc" id="acc" hidden onclick="go('eu')" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><i hidden></i></button></header><div id="fic" class="fic" hidden></div>
 <main id="v"></main>
 <nav id="nav"></nav>
 <a id="wa" class="wa" hidden target="_blank" rel="noopener" aria-label="Falar no WhatsApp">💬</a>
@@ -872,12 +872,25 @@ async function loadCfg(){
 /* "Entrega a partir de R$ 5,00 · retirada grátis" (vazio se a loja não cadastrou taxas) */
 function entInfo(){try{if(!taxaAtiva())return '';const v=[...(EMP.taxas||[]).map(t=>+t.v),...(padOn()?[+EMP.taxaPad]:[])].filter(x=>!isNaN(x));if(!v.length)return '';const mn=Math.min(...v);
   return (mn>0?'Entrega a partir de '+R(mn):'Entrega grátis em alguns bairros')+' · retirada grátis'}catch(e){return ''}}
+/* ficha da loja: toque no nome do cabeçalho (frase, endereço, horário, telefone) */
+function ficHtml(){
+  const f=String(EMP.frase||'').trim(),ad=[EMP.e,EMP.c].filter(Boolean).join(' · '),t=digits(tel()),h=EMP.hor||{},hs=(h.on||h.pausa)?horSt(h):null;
+  const hl=hs?(hs.pausa?'<b style="color:#B3261E">Pedidos pausados por alguns minutos</b>':hs.aberto?'<b style="color:#18A058">Aberto agora</b>'+(hs.ate?' · até '+hs.ate:''):'<b style="color:#B3261E">Fechado</b>'+(hs.abre?' · abre '+hs.abre:'')):'';
+  const zap=t?'https://wa.me/'+(t.length<=11?'55':'')+t:'',mapa=ad?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ad):'';
+  return (f?'<p class="fr">'+esc(f)+'</p>':'')+(ad?'<div class="ln"><span>📍</span><span>'+esc(ad)+'</span></div>':'')+(hl?'<div class="ln"><span>🕒</span><span>'+hl+'</span></div>':'')+(t?'<div class="ln"><span>📞</span><span>'+esc(fmtTel(t))+'</span></div>':'')
+    +((zap||mapa)?'<div class="bt">'+(zap?'<a class="pr" href="'+zap+'" target="_blank" rel="noopener">Chamar no WhatsApp</a>':'')+(mapa?'<a href="'+mapa+'" target="_blank" rel="noopener">Como chegar</a>':'')+'</div>':'')}
+function ficha(){
+  if(APP=='loja')return;const f=$('#fic'),sp=$('#sp');if(!f)return;
+  if(!f.hidden){f.hidden=true;sp.classList.remove('ab');return}
+  const h=ficHtml();if(!h)return;f.innerHTML=h;f.hidden=false;sp.classList.add('ab');
+}
 function applyEmp(){
   aplTemaCat(EMP.tema||'');
   document.title=EMP.n+(APP=='loja'?' • Loja':'');
   const b=document.querySelector('.top b'),s=$('#sub'),h=$('#hl');
   if(b)b.textContent=EMP.n;
   if(h){h.style.display='';h.src=EMP.logo||'logo.png'}
+  {const sp=$('#sp');if(sp){sp.classList.toggle('ck',APP!='loja'&&!!ficHtml());const f=$('#fic');if(f&&!f.hidden)f.innerHTML=ficHtml()}}
   if(s)s.textContent=APP!='loja'&&entInfo()?entInfo():(APP=='loja'?'Painel da loja · ':'')+[EMP.e,EMP.c,tel()?fmtTel(tel()):''].filter(Boolean).join(' · ');
 }
 const bwCache={};
