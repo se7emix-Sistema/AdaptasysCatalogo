@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-app="cliente"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="appv" content="2026.11.29-7">
+<meta name="appv" content="2026.11.30-1">
 <title>Loja</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mercado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b3d91"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -464,7 +464,7 @@ const rid=()=>crypto.randomUUID?crypto.randomUUID():uid()+uid()+uid()+uid()+uid(
 async function loadProducts(){
   if(!sb)return;
   const {data,error}=await sb.from('products').select('data');
-  if(!error&&data){S.products=data.map(r=>r.data);loc()}
+  if(!error&&data){S.products=data.map(r=>r.data).filter(p=>p&&!p.ina);loc()}
 }
 const _vc=vCart;
 vCart=function(){
