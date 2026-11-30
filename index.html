@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-app="cliente"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="appv" content="2026.11.30-2">
+<meta name="appv" content="2026.11.30-3">
 <title>Loja</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mercado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b3d91"><link rel="icon" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -191,6 +191,15 @@ body.cust .pcard .b.w,.pcard .b.w{padding:6px 10px;min-height:36px;font-size:15p
 .pcard .q{min-height:36px}.pcard .q button{width:38px;height:36px;font-size:20px}
 .pcard .pde{margin-top:1px;font-size:13px}.pprice{font-size:17px}
 .ofx{padding:8px 0 2px 8px}.ofh h3{font-size:17px;margin:0 0 6px}.ofr .pcard{flex:0 0 42%;max-width:170px}
+/* foto é a protagonista: quadrada e grande; preço e botão sempre na mesma linha */
+.pimg{aspect-ratio:1;height:auto;width:100%;background:#fff}.pimg img{padding:2px}
+.pcard{gap:3px;padding:7px}.pname{font-size:15px;font-weight:600;min-height:2.5em;margin-top:4px}
+.pprice{font-size:21px;font-weight:700}.pcard .prow{margin-top:auto;padding-top:2px;min-height:44px;align-items:flex-end}
+.pcard .low{min-height:0;font-size:13px}
+.pcard .b.w,.pcard .q{margin-top:6px;min-height:44px;height:44px}
+.pini{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:#EEF3FF;color:#1E4FD8;font:500 44px/1 system-ui,sans-serif}.pini small{font-size:12px;margin-top:4px;font-weight:400}
+.ofs{font-size:15px}
+.wa{width:40px;height:40px;font-size:19px;opacity:.95}
 .ofs{font-size:13px;padding:2px 7px;top:5px;left:5px}
 .mfc{border:1.5px solid #E7C66B;background:#FFF9E8}.mfd{font-size:28px;font-weight:800;color:#2E7D32;margin:2px 0}.mfb{height:10px;border-radius:5px;background:#EDE3C4;overflow:hidden;margin:6px 0 4px}.mfb i{display:block;height:100%;background:#C77C02}.mfr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.opc.dis{opacity:.5;cursor:not-allowed}
 </style></head><body>
@@ -546,7 +555,9 @@ const dIco=d=>(DICO.find(([k])=>semC(d).includes(k))||['','🛒'])[1];
 /* oferta: preço normal ("de") maior que o de venda e dentro da data; devolve o % de desconto */
 const hojeBR=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
 const ofe=p=>{const d=+p.pDe||0;if(!(d>p.p)||soldOut(p))return 0;if(p.ofAte&&String(p.ofAte).slice(0,10)<hojeBR())return 0;return Math.max(1,Math.round((1-p.p/d)*100))};
-function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:'🛒'}</div><div class="pname">${esc(p.n)}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${qtyBtn(p)}</div>`}
+const nomeBonito=n=>String(n||'').trim().split(/(\s+)/).map(w=>{if(!w.trim())return w;const l=w.toLowerCase();if(/\d/.test(w))return l.replace(/(\d)l\b/g,'$1L');if(['de','da','do','das','dos','com','e','para','em','por','sem','c/'].includes(l))return l;if(w.length<=2)return w.toUpperCase();return l.charAt(0).toUpperCase()+l.slice(1)}).join('').replace(/^./,c=>c.toUpperCase());
+const semFoto=p=>`<span class="pini">${esc((nomeBonito(p.n).match(/[A-Za-zÀ-ú]/)||['?'])[0].toUpperCase())}<small>sem foto</small></span>`;
+function pcardHtml(p){return `<div class="pcard${soldOut(p)?' off':''}"><div class="pimg">${soldOut(p)?'<span class="sold">Indisponível</span>':ofe(p)?`<span class="ofs">−${ofe(p)}%</span>`:''}${p.img?`<img alt="" src="${p.img}">`:semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div>${p.parcN?`<div class="mu" style="font-size:11.5px;font-weight:700">🤝 ${esc(p.parcN)}</div>`:''}${p.marca?`<div class="mu" style="font-size:12.5px;font-weight:600">${esc(p.marca)}</div>`:''}${p.cod?`<div class="mu" style="font-size:12px">(Código ${esc(p.cod)})</div>`:''}<div class="prow"><div class="pprice${ofe(p)?' pof':''}">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${ofe(p)?`<div class="pde">${R(p.pDe)}</div>`:''}</div>${lowTag(p)}${qtyBtn(p)}</div>`}
 function ofertasHtml(){if(q||dep||cat)return '';const l=S.products.filter(ofe).sort((a,b)=>ofe(b)-ofe(a)).slice(0,10);if(l.length<2)return '';
   return `<div class="ofx"><div class="ofh"><h3>🔥 Ofertas</h3>${l.length>1?'<span>arraste →</span>':''}</div><div class="ofr">${l.map(pcardHtml).join('')}</div></div>`}
 const depVai=d=>{dep=dep==d?'':d;cat='';lim=60;render()};
@@ -564,7 +575,7 @@ function denovo(){
 }
 function denovoHtml(){
   if(!CUST||q||dep||cat)return '';const l=denovo();if(l.length<2)return '';
-  return `<div class="dnv"><h3>🔁 Comprar de novo</h3><div class="dnr">${l.map(p=>`<div class="pcard"><div class="pimg">${p.img?`<img alt="" src="${p.img}">`:'🛒'}</div><div class="pname">${esc(p.n)}</div><div class="pprice">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${qtyBtn(p)}</div>`).join('')}</div></div>`;
+  return `<div class="dnv"><h3>🔁 Comprar de novo</h3><div class="dnr">${l.map(p=>`<div class="pcard"><div class="pimg">${p.img?`<img alt="" src="${p.img}">`:semFoto(p)}</div><div class="pname">${esc(nomeBonito(p.n))}</div><div class="pprice">${R(p.p)}<span class="mu" style="font:13px sans-serif"> / ${esc(p.u)}</span></div>${qtyBtn(p)}</div>`).join('')}</div></div>`;
 }
 vLoja=function(){
   const n=count();
